@@ -98,7 +98,7 @@ abstract class ContentProviderDataSource(context: Context, enabled: Boolean = tr
                     cursor.use {
                         while (it.moveToNext()) {
                             val row = columns.joinToString(",") { column ->
-                                it.getString(it.getColumnIndex(column)) ?: ""
+                                readCell(it, it.getColumnIndex(column))
                             }
                             writer.append(row).append("\n")
                         }
@@ -113,6 +113,32 @@ abstract class ContentProviderDataSource(context: Context, enabled: Boolean = tr
             cursor.close()
         }
         return retValue
+    }
+
+    /**
+     * Reads the value at [columnIndex] of [cursor] as a string, tolerating column
+     * types that cannot be converted directly. BLOB columns (e.g. the thumbnail
+     * data MediaStore exposes) would otherwise throw a SQLiteException
+     * ("Unable to convert BLOB to string") and abort the whole row.
+     *
+     * @return the cell value, an empty string for NULL/missing columns, or a
+     *         "[BLOB:<bytes>]" placeholder for binary columns.
+     */
+    private fun readCell(cursor: Cursor, columnIndex: Int): String {
+        if (columnIndex < 0) return ""
+        return when (cursor.getType(columnIndex)) {
+            Cursor.FIELD_TYPE_NULL -> ""
+            Cursor.FIELD_TYPE_BLOB -> {
+                val blob = cursor.getBlob(columnIndex)
+                "[BLOB:" + (blob?.size ?: 0) + "]"
+            }
+
+            else -> try {
+                cursor.getString(columnIndex) ?: ""
+            } catch (e: Exception) {
+                ""
+            }
+        }
     }
 
     /**
