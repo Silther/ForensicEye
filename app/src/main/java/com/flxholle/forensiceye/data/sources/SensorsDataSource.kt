@@ -6,6 +6,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import com.flxholle.forensiceye.data.KeyValueDataSource
@@ -24,7 +25,10 @@ import java.util.concurrent.TimeUnit
  * toggle, so a blocked sensor shows up as "no data" while still being listed.
  *
  * BODY_SENSORS (declared) additionally gates heart-rate / body sensors on both
- * operating systems.
+ * operating systems. ACTIVITY_RECOGNITION (API 29+) gates the step counter and
+ * detected-activity sensors; without it TYPE_STEP_COUNTER delivers no sample on
+ * either OS, so it is requested here. On GrapheneOS the step counter is covered
+ * by the per-app Sensors toggle as well.
  */
 class SensorsDataSource(context: Context) : KeyValueDataSource(context) {
 
@@ -114,6 +118,15 @@ class SensorsDataSource(context: Context) : KeyValueDataSource(context) {
         return out
     }
 
-    override fun getPermissions(): List<PermissionWrapper> =
-        listOf(PermissionWrapper(Manifest.permission.BODY_SENSORS))
+    override fun getPermissions(): List<PermissionWrapper> {
+        val perms = mutableListOf(PermissionWrapper(Manifest.permission.BODY_SENSORS))
+        // Step counter / detected activity are gated by ACTIVITY_RECOGNITION from API 29.
+        // Kept optional so a denied grant leaves the source running and surfaces the
+        // step counter as "no data" (a per-sensor difference), rather than skipping the
+        // whole snapshot — mirroring how a blocked GrapheneOS Sensors toggle behaves.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            perms += PermissionWrapper(Manifest.permission.ACTIVITY_RECOGNITION, isOptional = true)
+        }
+        return perms
+    }
 }

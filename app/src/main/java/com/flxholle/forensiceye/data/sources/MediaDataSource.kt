@@ -33,24 +33,23 @@ class MediaDataSource(context: Context) : ContentProviderDataSource(context) {
     }
 
     override fun getPermissions(): List<PermissionWrapper> {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            listOf(
-                PermissionWrapper(Manifest.permission.READ_MEDIA_IMAGES),
-                PermissionWrapper(Manifest.permission.READ_MEDIA_VIDEO),
-                PermissionWrapper(Manifest.permission.READ_MEDIA_AUDIO),
-                PermissionWrapper(
-                    Manifest.permission.ACCESS_MEDIA_LOCATION,
-                    isOptional = true
-                ),
-            )
+        val perms = mutableListOf<PermissionWrapper>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            perms += PermissionWrapper(Manifest.permission.READ_MEDIA_IMAGES)
+            perms += PermissionWrapper(Manifest.permission.READ_MEDIA_VIDEO)
+            perms += PermissionWrapper(Manifest.permission.READ_MEDIA_AUDIO)
         } else {
-            listOf(
-                PermissionWrapper(Manifest.permission.READ_EXTERNAL_STORAGE),
-                PermissionWrapper(
-                    Manifest.permission.ACCESS_MEDIA_LOCATION,
-                    isOptional = true
-                ),
+            perms += PermissionWrapper(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+        // Partial media access tier (API 34+): optional, so the "Selected photos"
+        // grant is surfaced for the OS comparison without forcing it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            perms += PermissionWrapper(
+                Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
+                isOptional = true
             )
         }
+        perms += PermissionWrapper(Manifest.permission.ACCESS_MEDIA_LOCATION, isOptional = true)
+        return perms
     }
 }

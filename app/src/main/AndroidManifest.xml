@@ -32,9 +32,16 @@
         android:maxSdkVersion="32" />
     <!--    Separate gate: un-redacts GPS EXIF in media files (API 29+) -->
     <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+    <!--    Opts into the "Select photos" partial-access tier (API 34+): with this
+            declared the system offers Allow all / Selected photos / Deny instead of
+            all-or-nothing, which is the granularity exhibit for the OS comparison -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
 
     <!--    Body sensors (heart rate etc.); motion sensors need no permission on stock Android but are gated by the GrapheneOS Sensors toggle -->
     <uses-permission android:name="android.permission.BODY_SENSORS" />
+    <!--    Gates the hardware step counter / detected activity (API 29+); on GrapheneOS
+            this is additionally covered by the per-app Sensors toggle -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
 
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"

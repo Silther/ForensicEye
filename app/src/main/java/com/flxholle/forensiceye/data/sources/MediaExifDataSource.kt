@@ -105,6 +105,15 @@ class MediaExifDataSource(context: Context) : KeyValueDataSource(context) {
         } else {
             PermissionWrapper(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
+        // Partial media access tier (API 34+): optional, so the "Selected photos"
+        // grant is surfaced for the OS comparison. Under partial access MediaStore
+        // returns only user-selected images, which is the observable difference.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            perms += PermissionWrapper(
+                Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
+                isOptional = true
+            )
+        }
         perms += PermissionWrapper(Manifest.permission.ACCESS_MEDIA_LOCATION, isOptional = true)
         return perms
     }
