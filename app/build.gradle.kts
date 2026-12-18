@@ -65,6 +65,7 @@ dependencies {
     // Special AndroidX dependencies
     implementation(libs.androidx.health.connectclient)
     implementation(libs.androidx.documentfile)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.foundation)
     implementation(libs.accompanist.permissions)
 

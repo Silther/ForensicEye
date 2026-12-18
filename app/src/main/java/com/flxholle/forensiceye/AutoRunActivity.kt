@@ -46,6 +46,7 @@ import com.flxholle.forensiceye.data.sources.DumpsysDataSource
 import com.flxholle.forensiceye.data.sources.HealthDataSource
 import com.flxholle.forensiceye.data.sources.LastLocationDataSource
 import com.flxholle.forensiceye.data.sources.MediaDataSource
+import com.flxholle.forensiceye.data.sources.MediaExifDataSource
 import com.flxholle.forensiceye.data.sources.NetworkStatsDataSource
 import com.flxholle.forensiceye.data.sources.PackageListDataSource
 import com.flxholle.forensiceye.data.sources.ProcessesDataSource
@@ -94,6 +95,7 @@ class AutoRunActivity : ComponentActivity() {
             HealthDataSource(context),
             LastLocationDataSource(context),
             MediaDataSource(context),
+            MediaExifDataSource(context),
             NetworkStatsDataSource(context),
             PackageListDataSource(context),
             ProcessesDataSource(context),
