@@ -50,6 +50,7 @@ import com.flxholle.forensiceye.data.sources.MediaExifDataSource
 import com.flxholle.forensiceye.data.sources.NetworkStatsDataSource
 import com.flxholle.forensiceye.data.sources.PackageListDataSource
 import com.flxholle.forensiceye.data.sources.ProcessesDataSource
+import com.flxholle.forensiceye.data.sources.SensorsDataSource
 import com.flxholle.forensiceye.data.sources.SMSDataSource
 import com.flxholle.forensiceye.data.sources.SettingsDataSource
 import com.flxholle.forensiceye.data.sources.StorageStatsDataSource
@@ -99,6 +100,7 @@ class AutoRunActivity : ComponentActivity() {
             NetworkStatsDataSource(context),
             PackageListDataSource(context),
             ProcessesDataSource(context),
+            SensorsDataSource(context),
             SettingsDataSource(context),
             SMSDataSource(context),
             StorageStatsDataSource(context),
