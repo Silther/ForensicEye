@@ -91,14 +91,14 @@ abstract class ContentProviderDataSource(context: Context, enabled: Boolean = tr
                     if (columns.isEmpty()) {
                         throw Exception("Columns are empty")
                     }
-                    val header = columns.joinToString(",")
+                    val header = columns.joinToString(",") { csvEscape(it) }
                     writer.append(header).append("\n")
 
                     // Write the data
                     cursor.use {
                         while (it.moveToNext()) {
                             val row = columns.joinToString(",") { column ->
-                                readCell(it, it.getColumnIndex(column))
+                                csvEscape(readCell(it, it.getColumnIndex(column)))
                             }
                             writer.append(row).append("\n")
                         }
@@ -113,6 +113,21 @@ abstract class ContentProviderDataSource(context: Context, enabled: Boolean = tr
             cursor.close()
         }
         return retValue
+    }
+
+    /**
+     * Escapes a value for CSV output per RFC 4180: a field containing a comma,
+     * double quote, carriage return or line feed is wrapped in double quotes and
+     * any embedded double quote is doubled. Without this, free-text values such
+     * as a contact's address or a note containing a comma would split the row
+     * and shift every later column.
+     */
+    private fun csvEscape(value: String): String {
+        return if (value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
+            "\"" + value.replace("\"", "\"\"") + "\""
+        } else {
+            value
+        }
     }
 
     /**
